@@ -1,8 +1,8 @@
 # EMBER CLASH
 
-[![make.fun entry](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/Azazil1666/best-two-player-fighting-game-20261129-1200)](https://make.fun/competitions/best-two-player-fighting-game-20261129-1200)
-[![make.fun rank](https://make.fun/badge/rank/best-two-player-fighting-game-20261129-1200/Azazil1666/best-two-player-fighting-game-20261129-1200)](https://make.fun/competitions/best-two-player-fighting-game-20261129-1200)
-[![make.fun score](https://make.fun/badge/score/best-two-player-fighting-game-20261129-1200/Azazil1666/best-two-player-fighting-game-20261129-1200)](https://make.fun/competitions/best-two-player-fighting-game-20261129-1200)
+[![make.fun · best-two-player-fighting-game-20261129-1200](https://make.fun/badge/best-two-player-fighting-game-20261129-1200.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![rank](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/Azazil1666/best-two-player-fighting-game-20261129-1200/rank.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
+[![reward](https://make.fun/badge/best-two-player-fighting-game-20261129-1200/Azazil1666/best-two-player-fighting-game-20261129-1200/reward.svg)](https://make.fun/bounty/best-two-player-fighting-game-20261129-1200?utm_source=github&utm_medium=readme&utm_campaign=best-two-player-fighting-game-20261129-1200)
 
 **EMBER CLASH** is a dark, cinematic 2.5D two-player fighting game set in a volcanic colosseum at night. Two original warriors — BARA, the ember brawler, and PETIR, the storm striker — clash in a best-of-three round battle with a full fighting-game move set: jabs, heavies, specials, blocks, projectiles, dashes, and devastating finisher moves.
 
