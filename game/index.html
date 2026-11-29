@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="data:,">
+  <meta name="viewport" content="width=1280" />
+  <title>EMBER CLASH</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1280px; height: 720px;
+      background: #000;
+      overflow: hidden;
+      font-family: 'Courier New', Courier, monospace;
+      user-select: none;
+    }
+    #game-wrap {
+      position: relative;
+      width: 1280px; height: 720px;
+    }
+    #game-canvas {
+      display: block;
+      width: 1280px; height: 720px;
+    }
+
+    /* ── HUD overlay ──────────────────────────────────────────────── */
+    #hud {
+      position: absolute;
+      top: 0; left: 0;
+      width: 1280px; height: 720px;
+      pointer-events: none;
+    }
+
+    /* Health bars row */
+    #hud-top {
+      position: absolute;
+      top: 14px; left: 20px; right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Fighter name + pip + bar block */
+    .fighter-hud {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 4px;
+    }
+    .fighter-hud-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fighter-name {
+      font-size: 14px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 6px #ff5500;
+    }
+    #p2-block .fighter-name { text-shadow: 0 0 6px #44aaff; }
+
+    .pips { display: flex; gap: 5px; }
+    .pip {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      border: 1px solid #888;
+      background: transparent;
+    }
+    .pip-filled { background: #ffee00; border-color: #ffee00; }
+
+    /* Health bar */
+    .bar-wrap {
+      width: 100%;
+      height: 22px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 3px;
+      overflow: hidden;
+      position: relative;
+    }
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #cc2200, #ff5500);
+      transition: width 0.05s;
+    }
+    #p2-block .hp-fill {
+      float: right;
+      background: linear-gradient(270deg, #0066cc, #22aaff);
+    }
+    /* Meter bar */
+    .meter-wrap {
+      width: 100%;
+      height: 7px;
+      background: #111;
+      border: 1px solid #222;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #884400, #ffcc00);
+      transition: width 0.1s;
+    }
+    #p2-block .meter-fill {
+      float: right;
+      background: linear-gradient(270deg, #004488, #00ccff);
+    }
+
+    /* P2 block flips bar fill direction */
+    #p2-block { flex-direction: column; }
+    #p2-block .fighter-hud-label { flex-direction: row-reverse; }
+
+    /* Timer */
+    #timer-block {
+      min-width: 80px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    #timer {
+      font-size: 36px;
+      font-weight: bold;
+      color: #fff;
+      text-shadow: 0 0 10px #ff6600;
+      letter-spacing: 2px;
+    }
+
+    /* ── Banner ───────────────────────────────────────────────────── */
+    #banner {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 60px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 24px #ff4400, 0 2px 0 #000, 2px 0 0 #000;
+      letter-spacing: 6px;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: banner-pop 0.18s ease-out;
+    }
+    #banner-sub {
+      display: none;
+      position: absolute;
+      top: calc(50% + 56px);
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 26px;
+      font-weight: bold;
+      color: #ffdd00;
+      text-shadow: 0 0 10px #ff6600, 0 1px 0 #000;
+      letter-spacing: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    @keyframes banner-pop {
+      from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      to   { transform: translate(-50%, -50%) scale(1);   opacity: 1; }
+    }
+
+    /* ── Overlay (title / rematch) ────────────────────────────────── */
+    #overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.65);
+      pointer-events: auto;
+    }
+    #overlay-title {
+      font-size: 80px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      color: #ff4400;
+      text-shadow: 0 0 40px #ff6600, 0 0 80px #ff3300;
+      margin-bottom: 10px;
+    }
+    #overlay-sub {
+      font-size: 18px;
+      color: #ff9944;
+      letter-spacing: 3px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    #overlay-msg {
+      font-size: 22px;
+      color: #ffdd88;
+      letter-spacing: 3px;
+      margin-bottom: 24px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.2; }
+    }
+    #start-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: linear-gradient(135deg, #cc3300, #ff6600);
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 4px;
+      padding: 12px 36px;
+      border-radius: 4px;
+      text-shadow: 0 1px 2px #000;
+      box-shadow: 0 0 20px #ff4400;
+    }
+    #start-btn:hover { background: linear-gradient(135deg, #ff3300, #ff8800); }
+
+    /* Controls legend */
+    #controls-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    /* Mute badge */
+    #mute-badge {
+      display: none;
+      position: absolute;
+      top: 80px;
+      right: 20px;
+      background: rgba(0,0,0,0.7);
+      color: #aaa;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+  <div id="hud">
+    <!-- Top bar -->
+    <div id="hud-top">
+      <!-- Player 1 -->
+      <div class="fighter-hud" id="p1-block">
+        <div class="fighter-hud-label">
+          <span class="fighter-name">BARA</span>
+          <div class="pips" id="pips1"></div>
+        </div>
+        <div class="bar-wrap"><div class="hp-fill" id="hp1-fill" style="width:100%"></div></div>
+        <div class="meter-wrap"><div class="meter-fill" id="meter1-fill" style="width:0%"></div></div>
+      </div>
+
+      <!-- Timer -->
+      <div id="timer-block">
+        <div id="timer">60</div>
+      </div>
+
+      <!-- Player 2 -->
+      <div class="fighter-hud" id="p2-block">
+        <div class="fighter-hud-label">
+          <span class="fighter-name">PETIR</span>
+          <div class="pips" id="pips2"></div>
+        </div>
+        <div class="bar-wrap"><div class="hp-fill" id="hp2-fill" style="width:100%"></div></div>
+        <div class="meter-wrap"><div class="meter-fill" id="meter2-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Round / KO banner -->
+    <div id="banner"></div>
+    <div id="banner-sub"></div>
+
+    <!-- Mute indicator -->
+    <div id="mute-badge">🔇 MUTED</div>
+
+    <!-- Controls hint -->
+    <div id="controls-hint">
+      P1: A/D move · W jump · S block · F jab · G heavy · H special &nbsp;|&nbsp;
+      P2: ←/→ move · ↑ jump · ↓ block · J jab · K heavy · L special &nbsp;|&nbsp;
+      Enter start · R restart · P pause · M mute
+    </div>
+
+    <!-- Title / Rematch overlay -->
+    <div id="overlay">
+      <div id="overlay-title">EMBER CLASH</div>
+      <div id="overlay-sub">TWO-PLAYER FIGHTING GAME</div>
+      <div id="overlay-msg">PRESS ENTER OR CLICK START</div>
+      <button id="start-btn">START</button>
+    </div>
+  </div>
+</div>
+
+<!-- Three.js vendor (minified build — not our source) -->
+<script src="vendor/three.min.js"></script>
+<!-- Game source — classic scripts in dependency order -->
+<script src="src/config.js"></script>
+<script src="src/input.js"></script>
+<script src="src/fighters.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/stage.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/render.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
